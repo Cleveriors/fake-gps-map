@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fake GPS Map Picker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <style>
+    body { margin:0; font-family:sans-serif; }
+    #map { height:70vh; }
+    #panel { padding:10px; }
+    button {
+      width:100%;
+      padding:12px;
+      font-size:16px;
+      margin-top:10px;
+      border:none;
+      background:#007AFF;
+      color:white;
+      border-radius:8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div id="panel">
+  <div>Latitude: <span id="lat">-</span></div>
+  <div>Longitude: <span id="lng">-</span></div>
+  <button onclick="copyScript()">Copy Script</button>
+</div>
+
+<script>
+  let selectedLat = -6.2;
+  let selectedLng = 106.8;
+
+  const map = L.map('map').setView([selectedLat, selectedLng], 10);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: 'Map'
+  }).addTo(map);
+
+  let marker = L.marker([selectedLat, selectedLng]).addTo(map);
+
+  map.on('click', function(e){
+    selectedLat = e.latlng.lat;
+    selectedLng = e.latlng.lng;
+
+    marker.setLatLng(e.latlng);
+
+    document.getElementById('lat').innerText = selectedLat;
+    document.getElementById('lng').innerText = selectedLng;
+  });
+
+  function copyScript(){
+    const script = `javascript:(function(){
+      const fakeLat = ${selectedLat};
+      const fakeLng = ${selectedLng};
+
+      const fakePosition = {
+        coords:{
+          latitude: fakeLat,
+          longitude: fakeLng,
+          accuracy:10
+        },
+        timestamp: Date.now()
+      };
+
+      navigator.geolocation.getCurrentPosition = function(cb){
+        cb(fakePosition);
+      };
+
+      navigator.geolocation.watchPosition = function(cb){
+        cb(fakePosition);
+      };
+
+      alert("Fake GPS Aktif!");
+    })();`;
+
+    navigator.clipboard.writeText(script);
+    alert("Script berhasil di-copy!");
+  }
+</script>
+
+</body>
+</html>
